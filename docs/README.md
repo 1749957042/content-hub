@@ -12,6 +12,7 @@
 
 | 我是 | 先读 |
 | --- | --- |
+| 刚接手的迪拜同事 | `guides/handover-to-dubai.md`（交接上手文档：30 分钟跑起来、开发第一个子 Agent） |
 | 写子 Agent 的同学 | `business/agents-backlog.md`（认领任务）、`../backend/src/qima_hub/agents/AGENTS.md`、`standards/backend.md` |
 | 做页面的同学 | `../frontend/AGENTS.md`、`standards/frontend.md` |
 | 用 AI 工具写代码 | `standards/ai-collaboration.md` |
@@ -26,7 +27,7 @@
 | `architecture/` | 总览、主 Agent、稳定性和告警、部署 | 架构组 |
 | `business/` | 需求对应、业务规则、子 Agent 任务清单、和其他团队的接口 | 架构组 + 业务负责人 |
 | `standards/` | 开发规范：总则、后端、前端、协作、AI 工具 | 架构组 |
-| `guides/` | 上手指南、告警处理手册 | 架构组 |
+| `guides/` | 上手指南、告警处理手册、交接文档 | 架构组 |
 | `decisions/` | 架构决策记录：为什么这样选 | 架构组 |
 | `change-requests/` | 改冻结区 / 评审区的申请 | 任何人提交，架构组处理 |
 
