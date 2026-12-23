@@ -1,0 +1,11 @@
+#!/bin/sh
+# 提交前自动检查：1. 不许改主 Agent（冻结区）  2. 格式和代码规则
+# 启用方法：uv run scripts/setup.py（会设置 git config core.hooksPath .githooks）
+# 不要用 git commit --no-verify 跳过，CI 一样会拦下。
+
+uv run --no-project python scripts/guard.py staged || exit 1
+uv run --no-project python scripts/check.py --fast || {
+  echo ""
+  echo "格式或规则检查没通过。先运行 uv run scripts/check.py --fix 自动修，再重新提交。"
+  exit 1
+}

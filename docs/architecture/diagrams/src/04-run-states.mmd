@@ -1,0 +1,20 @@
+stateDiagram-v2
+  direction LR
+  state "运行中 running" as running
+  state "等人处理 waiting_human" as waiting_human
+  state "已完成 succeeded" as succeeded
+  state "失败 failed" as failed
+  state "已取消 cancelled" as cancelled
+
+  [*] --> running : 启动，同一流程加同一业务编号只会启动一次
+  running --> waiting_human : 有任务要人处理
+  waiting_human --> running : 人点重试或跳过
+  running --> succeeded : 走到 end
+  running --> failed : 无法继续
+  waiting_human --> failed : 等待超时
+  running --> cancelled : 人点取消
+  waiting_human --> cancelled : 人点取消
+  failed --> running : 人点重试
+  succeeded --> [*]
+  failed --> [*]
+  cancelled --> [*]

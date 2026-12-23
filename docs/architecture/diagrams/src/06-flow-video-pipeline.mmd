@@ -1,0 +1,23 @@
+%% 自动生成，不要手改：改了代码后运行 uv run --project backend python docs/architecture/tools/render_diagrams.py
+flowchart TD
+  START((开始))
+  START --> s_await_video
+  s_await_video["等成片放进当天文件夹<br/><small>video_intake</small>"]
+  s_await_video -->|ok| s_await_approval
+  s_await_approval{{"等审核群说「发布」<br/><small>等待</small>"}}
+  s_await_approval -->|approved| s_prepare
+  s_await_approval -->|rejected| END_
+  s_await_approval -->|timeout| FAIL_
+  s_prepare["排期、拼发布文字<br/><small>publish_planner</small>"]
+  s_prepare -->|ok| s_upload
+  s_prepare -->|skipped| END_
+  s_upload["上传并定时<br/><small>platform_publisher</small>"]
+  s_upload -->|ok| s_verify
+  s_upload -.->|结果不确定| s_verify
+  s_verify["到后台列表核实<br/><small>publish_verifier</small>"]
+  s_verify -->|found| s_record
+  s_verify -->|not_found| s_upload
+  s_record["记录帖子 ID、链接和状态<br/><small>publish_recorder</small>"]
+  s_record -->|ok| END_
+  END_((结束))
+  FAIL_((失败))

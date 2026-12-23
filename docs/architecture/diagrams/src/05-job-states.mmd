@@ -1,0 +1,37 @@
+stateDiagram-v2
+  state "排队中 queued" as queued
+  state "执行中 running" as running
+  state "等待信号 waiting" as waiting
+  state "等人处理 waiting_human" as waiting_human
+  state "结果不确定 uncertain" as uncertain
+  state "成功 succeeded" as succeeded
+  state "失败 failed" as failed
+  state "已跳过 skipped" as skipped
+  state "已取消 cancelled" as cancelled
+
+  [*] --> queued : 进入调用子 Agent 的步骤
+  [*] --> waiting : 进入等待步骤
+  queued --> running : 执行器领走，先抢到账号和窗口锁
+  running --> succeeded : 正常返回
+  running --> queued : 可重试就退避后再试，条件没满足就稍后再查
+  running --> waiting_human : 要人处理
+  running --> uncertain : 可能已经发出去但没确认
+  uncertain --> running : 宽限期内执行器回来了
+  uncertain --> waiting_human : 没有核实步骤
+  uncertain --> [*] : 转到核实步骤，这一步不再重发
+  running --> failed : 无法自动恢复，或重试次数用完
+  running --> cancelled : 收到停止
+  waiting --> succeeded : 收到信号，或超时走 timeout
+  waiting --> failed : 超时且没有 timeout 去向
+  waiting_human --> queued : 人点重试
+  failed --> queued : 人点重试
+  uncertain --> queued : 人去后台核对后点重试
+  queued --> skipped : 人点跳过，仅逐项步骤
+  waiting_human --> skipped : 人点跳过，仅逐项步骤
+  queued --> cancelled : 流程结束或被取消
+  waiting --> cancelled : 流程结束或被取消
+  waiting_human --> cancelled : 流程结束或被取消
+  succeeded --> [*]
+  failed --> [*]
+  skipped --> [*]
+  cancelled --> [*]

@@ -1,0 +1,41 @@
+# 定时启动流程。时间一律是沙特时间。评审区：改动要架构组批准。
+#
+# 写法：
+#   at: ["01:00"]               每天这些时间点（可加 weekdays: [mon, thu]）
+#   every_minutes: 10           每隔多少分钟（可加 between: ["08:00", "18:00"]）
+#   key: "{flow}-{date}-{time}" 每个时间点的业务编号，同一个编号只会启动一次（默认就是这个）
+#
+# 流程没启用（enabled: false）时，对应的定时任务自动跳过，不会报错。
+
+schedules:
+  - id: daily_data
+    title: 每日数据采集和对账
+    flow: daily_data
+    at: ["01:00"]
+
+  - id: config_sync
+    title: 同步飞书里的主播、账号、发布规则
+    flow: config_sync
+    every_minutes: 10
+
+  - id: script_intake
+    title: 自动发现并导入新脚本
+    flow: script_intake
+    every_minutes: 30
+    between: ["07:00", "23:30"]
+
+  - id: login_inspection
+    title: 发布前巡检各账号窗口登录情况
+    flow: login_inspection
+    at: ["11:00"]
+
+  - id: link_backfill
+    title: 回填已发布成片的帖子链接
+    flow: link_backfill
+    at: ["09:00", "15:00"]
+
+  - id: topic_collect
+    title: 热点选题采集（白天每小时）
+    flow: topic_pipeline
+    every_minutes: 60
+    between: ["08:00", "18:00"]

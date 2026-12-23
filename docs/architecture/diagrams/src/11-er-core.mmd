@@ -1,0 +1,115 @@
+%% 自动生成，不要手改：改了代码后运行 uv run --project backend python docs/architecture/tools/render_diagrams.py
+erDiagram
+  core_agent_states["子 Agent 状态 core_agent_states"] {
+    varchar(64) name PK
+    bool paused
+    text paused_reason
+    timestamp paused_at
+    int consecutive_page_failures
+    varchar(200) last_failure_step
+    timestamp updated_at
+  }
+  core_alerts["告警 core_alerts"] {
+    int id PK
+    varchar(200) key
+    varchar(16) level
+    varchar(200) title
+    text body
+    varchar(64) source
+    varchar(500) link
+    varchar(16) status
+    int count
+    int sent_count
+    int send_attempts
+    text send_error
+    timestamp first_at
+    timestamp last_at
+    timestamp sent_at
+    timestamp resolved_at
+    varchar(64) resolved_by
+  }
+  core_flow_runs["流程实例 core_flow_runs"] {
+    varchar(32) id PK
+    varchar(64) flow_id UK
+    varchar(200) business_key UK
+    varchar(20) status
+    varchar(64) current_step
+    int step_visit
+    json input
+    json outputs
+    bool dry_run
+    varchar(64) started_by
+    text error
+    timestamp created_at
+    timestamp updated_at
+    timestamp finished_at
+  }
+  core_jobs["任务 core_jobs"] {
+    varchar(32) id PK
+    varchar(32) run_id FK, UK
+    varchar(64) flow_id
+    varchar(64) step UK
+    int visit UK
+    varchar(16) step_type
+    varchar(64) agent
+    varchar(200) item_key UK
+    varchar(20) status
+    varchar(16) runs_on
+    varchar(16) side_effects
+    int priority
+    int attempt
+    int max_attempts
+    int timeout_seconds
+    json input
+    json output
+    varchar(32) outcome
+    text note
+    json resources
+    int max_concurrency
+    float min_interval_seconds
+    timestamp not_before
+    timestamp deadline_at
+    varchar(64) lease_owner
+    timestamp lease_expires_at
+    timestamp uncertain_until
+    bool cancel_requested
+    varchar(32) error_kind
+    text error_message
+    json error_details
+    timestamp created_at
+    timestamp updated_at
+    timestamp started_at
+    timestamp finished_at
+  }
+  core_resource_locks["资源锁 core_resource_locks"] {
+    varchar(200) key PK
+    varchar(32) job_id
+    timestamp expires_at
+  }
+  core_run_events["流水账 core_run_events"] {
+    int id PK
+    varchar(32) run_id
+    varchar(32) job_id
+    varchar(64) step
+    varchar(40) kind
+    text message
+    json data
+    varchar(64) actor
+    timestamp created_at
+  }
+  core_workers["执行器 core_workers"] {
+    varchar(64) id PK
+    varchar(200) hostname
+    json capabilities
+    varchar(64) version
+    bool enabled
+    json info
+    timestamp first_seen_at
+    timestamp last_seen_at
+  }
+  core_flow_runs ||--o{ core_jobs : "run_id"
+  core_flow_runs ||..o{ core_run_events : "run_id"
+  core_jobs |o..o{ core_run_events : "job_id"
+  core_jobs ||..o{ core_resource_locks : "job_id"
+  core_workers |o..o{ core_jobs : "lease_owner"
+  core_agent_states |o..o{ core_jobs : "agent"

@@ -1,0 +1,32 @@
+flowchart LR
+  subgraph scriptwf["脚本工作流（徐兴新）"]
+    direction TB
+    topic["topic_pipeline 热点选题<br/>每小时，8–18 点"]
+    writing["script_writing 写稿到定稿<br/>运营点「选这个题」"]
+    postreview["post_review 发布后复盘<br/>满 72 小时"]
+  end
+
+  subgraph factory["内容工厂（周明涛）"]
+    direction TB
+    sync["config_sync 飞书同步<br/>每 10 分钟"]
+    intake["script_intake 脚本入库<br/>每 30 分钟"]
+    command["publish_command 群里的发布指令<br/>@机器人 发布 …"]
+    video["video_pipeline 成片发布<br/>一条成片一个实例"]
+    login["login_inspection 登录巡检<br/>每天 11:00"]
+    backfill["link_backfill 链接回填<br/>每天 09:00、15:00"]
+    daily["daily_data 每日数据<br/>每天 01:00"]
+  end
+
+  topic -->|选题池| writing
+  writing -->|写进飞书脚本表| intake
+  intake -->|每个脚本 × 账号启动一条| video
+  command -->|放行| video
+  login -.->|发布前报出掉登录的账号| video
+  sync -.->|主播 · 账号 · 发布规则| intake
+  video -->|帖子 ID| daily
+  backfill -.->|补帖子链接| video
+  daily -->|满 72 小时启动| postreview
+  postreview -.->|改进写稿规则| writing
+
+  classDef main fill:#e8f0fe,stroke:#3370ff,stroke-width:2px
+  class video main

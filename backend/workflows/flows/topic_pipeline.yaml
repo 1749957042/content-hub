@@ -1,0 +1,22 @@
+# 热点选题（脚本工作流，徐兴新负责）：白天每小时。流程图「0 脚本生产工作流」的 1、2 步。
+# 采集对标账号和关键词的热点 → 去重、分类、打分 → 进选题池（前端页面「热点选题池」）。
+# 运营在选题池里点「选这个题」→ 启动 script_writing。
+
+id: topic_pipeline
+title: 热点选题
+description: 监控采集热点 → 去重、分类、打分，进选题池
+owner: 脚本工作流（徐兴新）
+enabled: false
+start: collect
+
+steps:
+  collect:
+    title: 监控采集热点（对标账号 + 关键词）
+    agent: topic_collector
+    input_from: $input
+    next: score
+
+  score:
+    title: 去重、分类、打分，进选题池
+    agent: topic_scorer
+    next: end

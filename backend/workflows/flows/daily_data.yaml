@@ -1,0 +1,50 @@
+# 每日数据：每天沙特 01:00。对应需求 A2（重试、当天补采、对账）、A3（云手机账号）、A5（每日历史），流程图「看数据」。
+# 业务编号：daily_data-日期-0100（同一天只跑一次）。
+
+id: daily_data
+title: 每日数据采集和对账
+description: 列账号 → 逐个账号采集（失败单独重试）→ 入库并存当天快照 → 对上成片和脚本 → 对账和日报
+owner: 内容工厂（周明涛）
+enabled: false
+start: plan
+stuck_after_minutes: 420
+
+steps:
+  plan:
+    title: 列出要采集的账号
+    agent: account_lister
+    input_from: $input
+    next: collect
+
+  collect:
+    type: map
+    title: 逐个账号采集近 14 天的帖子和粉丝数
+    agent: account_collector
+    map_over: accounts
+    item_key: account_code
+    exclusive: ["window:{browser_window}"]
+    retry:
+      max_attempts: 3
+      backoff_seconds: [600, 1800, 3600]
+    timeout_seconds: 900
+    priority: 120
+    next:
+      ok: store
+      partial: store
+      failed: store
+
+  store:
+    title: 帖子入库，存当天的数据快照
+    agent: metrics_store
+    next: match
+
+  match:
+    title: 帖子对上成片和脚本
+    agent: post_matcher
+    next: reconcile
+
+  reconcile:
+    title: 对账、报告漏采和对不上的帖子
+    agent: daily_reconciler
+    input_from: collect
+    next: end

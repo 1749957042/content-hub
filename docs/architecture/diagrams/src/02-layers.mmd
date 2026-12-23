@@ -1,0 +1,39 @@
+flowchart TB
+  subgraph frozen["🔴 冻结区：架构组维护，团队不能改"]
+    direction TB
+    core["core/ 主 Agent<br/>流转·队列·重试·锁·告警·日志"]
+    sdk["sdk/ 子 Agent 开发包<br/>Agent·Result·错误类型·ctx"]
+    papi["api/platform/ 平台接口"]
+    pui["frontend/src/platform/<br/>布局·平台页面·接口客户端"]
+  end
+
+  subgraph reviewzone["🟡 评审区：改动要架构组批准"]
+    direction TB
+    workflows["workflows/<br/>流程 YAML·定时任务"]
+    domain["domain/<br/>编号规则·业务表"]
+    integ["integrations/<br/>飞书·大模型"]
+  end
+
+  subgraph freezone["🟢 自由区：团队开发"]
+    direction TB
+    agents["agents/名字/<br/>子 Agent，一个文件夹一个"]
+    bapi["api/business/ 业务接口"]
+    features["frontend/src/features/名字/<br/>业务页面"]
+  end
+
+  workflows -->|定义步骤和走向| core
+  core -->|运行时自动发现<br/>按流程调用| agents
+  agents -->|只能 import| sdk
+  agents --> domain
+  agents --> integ
+  bapi --> domain
+  features -->|只能 import| pui
+  pui --> papi
+  features --> bapi
+
+  classDef frozenNode fill:#fdecea,stroke:#d93026
+  classDef reviewNode fill:#fff7e6,stroke:#d48806
+  classDef freeNode fill:#e6f4ea,stroke:#188038
+  class core,sdk,papi,pui frozenNode
+  class workflows,domain,integ reviewNode
+  class agents,bapi,features freeNode

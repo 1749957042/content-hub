@@ -1,0 +1,25 @@
+[Unit]
+Description=QIMA 内容工厂 - 服务器执行器（跑 runs_on=server 的子 Agent）
+After=network-online.target postgresql-16.service qima-hub-api.service
+Wants=network-online.target
+OnFailure=qima-hub-alert@%n.service
+
+[Service]
+Type=simple
+User=qima
+WorkingDirectory=/opt/qima-hub/app/backend
+Environment=PYTHONUTF8=1
+Environment=QIMA_WORKER_ID=server-1
+Environment=QIMA_WORKER_CAPABILITIES=server
+ExecStart=/opt/qima-hub/app/backend/.venv/bin/qima-hub worker --local
+Restart=always
+RestartSec=10
+# 子 Agent 在子进程里跑，一起算在这个上限里
+MemoryMax=1200M
+KillMode=mixed
+TimeoutStopSec=150
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

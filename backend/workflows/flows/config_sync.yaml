@@ -1,0 +1,22 @@
+# 飞书同步：每 10 分钟。人维护的配置以飞书为准（拉进数据库），程序产生的数据以数据库为准（推到飞书给人看）。
+# 对应需求 A9（主播代号从飞书读）。
+
+id: config_sync
+title: 飞书同步
+description: 飞书 → 数据库（主播、账号、发布规则）；数据库 → 飞书（脚本、成片、帖子、账号数据）
+owner: 内容工厂（周明涛）
+enabled: false
+start: pull
+
+steps:
+  pull:
+    title: 飞书 → 数据库
+    agent: feishu_config_puller
+    input_from: $input
+    next: push
+
+  push:
+    title: 数据库 → 飞书
+    agent: feishu_result_pusher
+    input_from: $input
+    next: end

@@ -1,0 +1,16 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash|Edit|Write|MultiEdit|apply_patch|shell_command",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "uv run --no-project --quiet python scripts/ai_guard.py",
+            "timeout": 30
+          }
+        ]
+      }
+    ]
+  }
+}

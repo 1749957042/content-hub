@@ -1,0 +1,20 @@
+[Unit]
+Description=QIMA 内容工厂 - 接口
+After=network-online.target postgresql-16.service
+Wants=network-online.target
+OnFailure=qima-hub-alert@%n.service
+
+[Service]
+Type=simple
+User=qima
+WorkingDirectory=/opt/qima-hub/app/backend
+Environment=PYTHONUTF8=1
+ExecStart=/opt/qima-hub/app/backend/.venv/bin/qima-hub api
+Restart=always
+RestartSec=5
+MemoryMax=400M
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

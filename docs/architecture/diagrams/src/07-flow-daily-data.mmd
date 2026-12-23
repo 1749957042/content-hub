@@ -1,0 +1,17 @@
+%% 自动生成，不要手改：改了代码后运行 uv run --project backend python docs/architecture/tools/render_diagrams.py
+flowchart TD
+  START((开始))
+  START --> s_plan
+  s_plan["列出要采集的账号<br/><small>account_lister</small>"]
+  s_plan -->|ok| s_collect
+  s_collect[["逐个账号采集近 14 天的帖子和粉丝数<br/><small>account_collector</small>（逐项）"]]
+  s_collect -->|ok| s_store
+  s_collect -->|partial| s_store
+  s_collect -->|failed| s_store
+  s_store["帖子入库，存当天的数据快照<br/><small>metrics_store</small>"]
+  s_store -->|ok| s_match
+  s_match["帖子对上成片和脚本<br/><small>post_matcher</small>"]
+  s_match -->|ok| s_reconcile
+  s_reconcile["对账、报告漏采和对不上的帖子<br/><small>daily_reconciler</small>"]
+  s_reconcile -->|ok| END_
+  END_((结束))

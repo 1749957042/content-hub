@@ -1,0 +1,31 @@
+sequenceDiagram
+  autonumber
+  participant M as 编导 · 剪辑
+  participant F as 飞书（脚本表 · 成片文件夹 · 群）
+  participant E as 主 Agent
+  participant S as 服务器执行器
+  participant W as Windows 执行器
+  participant P as 比特浏览器 · 平台
+
+  Note over E,S: 脚本入库，每 30 分钟
+  E->>S: script_importer 读月度脚本表
+  S->>F: 读脚本
+  S-->>E: 新成片，每条启动<br/>一个成片发布流程
+  M->>F: 成片按编号命名，放进当天文件夹
+  E->>S: video_intake 找成片文件
+  S-->>E: 还没到就 10 分钟后再查，<br/>到了就记下视频和封面
+  Note over E: 停在「等审核群<br/>说发布」
+  F->>E: 审核群 @机器人「发布 AB-1210」，启动发布指令流程
+  E->>S: command_parser 听懂要发哪些，对照真实成片核对
+  S-->>E: 放行这些成片（发信号）
+  S->>F: 在群里回复要发的清单
+  E->>S: publish_planner 排期、拼阿语发布文字
+  W->>E: 领任务，先抢账号锁和窗口锁
+  E-->>W: 上传任务单
+  W->>P: 打开账号窗口，<br/>上传、填文字、设定时
+  W-->>E: 上传完成（不确定发没发出时不重发，<br/>转去核实）
+  W->>P: 到后台列表核实
+  W-->>E: 帖子 ID 和链接
+  E->>S: publish_recorder 记录，状态改为已定时
+  S->>F: 同步到飞书成片发布表
+  Note over E,F: 任何一步出错：自动重试或等人处理，<br/>并告警到告警群

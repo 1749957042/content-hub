@@ -1,0 +1,54 @@
+"""__AGENT_TITLE__（__AGENT_NAME__）。
+
+负责人：__AGENT_OWNER__
+职责、输入输出、业务规则写在同目录的 AGENT.md，改代码前先更新它。
+"""
+
+from __future__ import annotations
+
+from pydantic import BaseModel, Field
+
+from qima_hub.sdk import Agent, AgentContext, Fatal, Result, register
+
+
+class __AGENT_CLASS__Input(BaseModel):
+    """输入：主 Agent 会先按这个格式校验，不合格的不会交给你。"""
+
+    # TODO: 换成真实字段。字段名用英文小写加下划线，Field 里写中文说明。
+    video_code: str = Field(description="成片编号，如 AB-1210-01-TK26")
+
+
+class __AGENT_CLASS__Output(BaseModel):
+    """输出：只放编号、链接、统计数字。大块数据写数据库，不要放这里。"""
+
+    # TODO: 换成真实字段
+    message: str = Field(default="", description="给人看的一句话结果")
+
+
+@register
+class __AGENT_CLASS__(Agent):
+    name = "__AGENT_NAME__"
+    title = "__AGENT_TITLE__"
+    owner = "__AGENT_OWNER__"
+    description = "TODO: 一句话说明这个子 Agent 做什么"
+    runs_on = "__RUNS_ON__"  # server：服务器；windows：发布电脑（能用比特浏览器）
+    side_effects = "__SIDE_EFFECTS__"  # none：只读只算；internal：写数据库；external：发布、写飞书、发消息
+    input_model = __AGENT_CLASS__Input
+    output_model = __AGENT_CLASS__Output
+    outcomes = ("ok",)  # 可能返回的结果分支，流程 YAML 的 next 里要逐个写去向
+    timeout_seconds = 300
+    max_attempts = 3
+
+    def run(self, data: __AGENT_CLASS__Input, ctx: AgentContext) -> Result:
+        ctx.log.info("开始处理", video_code=data.video_code)
+
+        if not data.video_code:
+            # 配置或数据错误，重试也没用 → Fatal；临时问题 → Retryable；要人处理 → NeedsHuman
+            raise Fatal("没有成片编号")
+
+        if ctx.dry_run:
+            # 预览模式：可以读、可以算，但不能产生任何外部动作（发布、写飞书、发群消息）
+            return Result.ok(__AGENT_CLASS__Output(message=f"预览：会处理 {data.video_code}"))
+
+        # TODO: 真正干活。耗时的循环里每做完一小段调一次 ctx.check_cancelled()
+        return Result.ok(__AGENT_CLASS__Output(message=f"已处理 {data.video_code}"))

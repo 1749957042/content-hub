@@ -1,0 +1,21 @@
+/* 冻结区。全局样式只放这里；业务页面用 <style scoped>，不要写全局样式。 */
+:root {
+  --el-font-family:
+    'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+
+html,
+body {
+  margin: 0;
+  font-family: var(--el-font-family);
+  color: var(--el-text-color-primary);
+  -webkit-font-smoothing: antialiased;
+}
+
+.el-card {
+  border-radius: 10px;
+}
+
+.el-table {
+  border-radius: 8px;
+}

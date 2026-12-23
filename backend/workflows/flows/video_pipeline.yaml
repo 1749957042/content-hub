@@ -1,0 +1,67 @@
+# 成片发布：一条成片（一个成片编号）走一遍。对应需求 A4、A6、A7、A8，流程图「待发布 → 发布」。
+# 启动：脚本入库时，每个「脚本 × 发布账号」自动启动一条（script_importer 返回 Spawn）。
+# 业务编号：成片编号，如 AB-1210-01-TK26。
+#
+# 子 Agent 都实现、测试通过后，由架构组改成 enabled: true，并按 docs/architecture/deployment.md 的切换步骤上线。
+
+id: video_pipeline
+title: 成片发布
+description: 等成片 → 等审核群说「发布」→ 排期、拼发布文字 → 上传并定时 → 后台核实 → 记录
+owner: 内容工厂（周明涛）
+enabled: false
+start: await_video
+stuck_after_minutes: 10080
+
+steps:
+  await_video:
+    title: 等成片放进当天文件夹
+    agent: video_intake
+    input_from: $input
+    max_wait_minutes: 4320
+    next: await_approval
+
+  await_approval:
+    type: wait
+    title: 等审核群说「发布」
+    timeout_minutes: 10080
+    next:
+      approved: prepare
+      rejected: end
+      timeout: fail
+
+  prepare:
+    title: 排期、拼发布文字
+    agent: publish_planner
+    input_from: $input
+    next:
+      ok: upload
+      skipped: end
+
+  upload:
+    title: 上传并定时
+    agent: platform_publisher
+    input_from: prepare
+    exclusive: ["account:{account_code}", "window:{browser_window}"]
+    retry:
+      max_attempts: 3
+      backoff_seconds: [120, 600, 1800]
+    timeout_seconds: 1200
+    on_uncertain: verify
+    max_visits: 3
+    priority: 50
+    next: verify
+
+  verify:
+    title: 到后台列表核实
+    agent: publish_verifier
+    input_from: prepare
+    exclusive: ["account:{account_code}", "window:{browser_window}"]
+    priority: 50
+    next:
+      found: record
+      not_found: upload
+
+  record:
+    title: 记录帖子 ID、链接和状态
+    agent: publish_recorder
+    next: end

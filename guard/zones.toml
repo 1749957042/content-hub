@@ -1,0 +1,79 @@
+# 代码分区：决定谁能改什么。这个文件本身属于冻结区。
+#
+# 冻结区（frozen）：主 Agent 和规则本身。运营团队、AI 工具都不能改。
+#   - 改了会被三道关拦下：提交前的 git 钩子、CI 的检查、GitHub 的必须审批（CODEOWNERS）
+#   - 线上服务器启动时也会校验，对不上会发严重告警
+#   - 架构组确实要改：改完运行 `uv run scripts/guard.py lock` 更新指纹，在 PR 里说明
+#
+# 评审区（review）：改了不会被拦，但 PR 必须由架构组批准（CODEOWNERS 里配置）。
+# 自由区：其余地方。改自己负责的子 Agent、业务接口、业务页面。
+#
+# 写法：** 匹配任意层目录，* 不跨目录。
+
+[frozen]
+paths = [
+  "backend/src/qima_hub/core/**",
+  "backend/src/qima_hub/sdk/**",
+  "backend/src/qima_hub/api/app.py",
+  "backend/src/qima_hub/api/deps.py",
+  "backend/src/qima_hub/api/platform/**",
+  "backend/src/qima_hub/api/business/__init__.py",
+  "backend/src/qima_hub/agents/__init__.py",
+  "backend/src/qima_hub/agents/_template/**",
+  "backend/src/qima_hub/settings.py",
+  "backend/src/qima_hub/cli.py",
+  "backend/tests/core/**",
+  "backend/tests/api/**",
+  "backend/tests/architecture/**",
+  "backend/tests/qhtest/**",
+  "backend/tests/conftest.py",
+  "backend/migrations/env.py",
+  "backend/migrations/script.py.mako",
+  "backend/alembic.ini",
+  "backend/pyproject.toml",
+  "frontend/src/platform/**",
+  "frontend/src/main.ts",
+  "frontend/src/App.vue",
+  "frontend/eslint.config.js",
+  "frontend/tsconfig.json",
+  "frontend/tsconfig.app.json",
+  "frontend/tsconfig.node.json",
+  "frontend/vite.config.ts",
+  "guard/**",
+  "scripts/**",
+  ".githooks/**",
+  ".github/**",
+  ".claude/settings.json",
+  ".claude/hooks/**",
+  ".codex/**",
+]
+
+# 冻结区里不参与指纹的文件（自动生成的、或者指纹文件本身）
+[frozen_exclude]
+paths = [
+  "guard/frozen.lock",
+  "**/__pycache__/**",
+  "**/*.pyc",
+]
+
+[review]
+paths = [
+  "backend/src/qima_hub/domain/**",
+  "backend/src/qima_hub/integrations/**",
+  "backend/workflows/**",
+  "backend/migrations/versions/**",
+  "backend/uv.lock",
+  "frontend/package.json",
+  "frontend/package-lock.json",
+  "frontend/src/router/**",
+  "frontend/src/api/**",
+  "deploy/**",
+  "AGENTS.md",
+  "CLAUDE.md",
+  "docs/architecture/**",
+  "docs/standards/**",
+  "docs/business/**",
+  "docs/decisions/**",
+  ".agents/**",
+  ".claude/**",
+]

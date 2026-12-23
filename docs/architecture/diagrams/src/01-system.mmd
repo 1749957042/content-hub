@@ -1,0 +1,57 @@
+flowchart TB
+  subgraph people["👥 人"]
+    direction LR
+    op["运营同学（浏览器）"]
+    maker["编导·剪辑·数字人<br/>成片按编号命名"]
+  end
+
+  subgraph feishu["☁️ 飞书"]
+    direction LR
+    bitable[("多维表格<br/>主播·账号·发布规则<br/>脚本·成片·帖子")]
+    drive["云空间<br/>月度脚本表<br/>成片文件夹"]
+    reviewgroup["内容审核群<br/>@机器人 发布"]
+    alertgroup["告警群"]
+  end
+
+  subgraph server["🖥️ 服务器 45.78.79.8"]
+    direction TB
+    nginx["nginx + 工作台统一登录<br/>hub.qima.win"]
+    web["前端页面 Vue 3"]
+    api["qima-hub-api 接口"]
+    engine["qima-hub-engine<br/>主 Agent：流转·定时·巡检·告警"]
+    sworker["qima-hub-worker<br/>服务器执行器：同步·入库·匹配·排期"]
+    db[("PostgreSQL<br/>流程·任务·锁·告警<br/>脚本·成片·帖子·每日数据")]
+    bot["飞书机器人"]
+  end
+
+  subgraph office["💻 办公室 Windows（可多台）"]
+    direction LR
+    wworker["Windows 执行器<br/>上传·核实·采集·巡检"]
+    bit["比特浏览器<br/>一个账号一个窗口"]
+  end
+
+  platform["TikTok / Instagram"]
+  llm["DeepSeek 大模型"]
+
+  op --> nginx
+  nginx --> web
+  nginx --> api
+  api --> db
+  engine --> db
+  sworker --> db
+  sworker <-->|同步| bitable
+  sworker -->|读脚本、找成片| drive
+  sworker -.->|补标题、听懂指令| llm
+  maker -->|上传成片| drive
+  reviewgroup --> bot
+  bot -->|启动流程、发信号| api
+  wworker <-->|HTTPS 领任务、交结果| nginx
+  wworker --> bit
+  bit --> platform
+  engine -->|告警| alertgroup
+  wworker -.->|连不上服务器时直接告警| alertgroup
+
+  classDef core fill:#e8f0fe,stroke:#3370ff,stroke-width:2px
+  classDef store fill:#fff7e6,stroke:#d48806
+  class engine,sworker,wworker core
+  class db,bitable store

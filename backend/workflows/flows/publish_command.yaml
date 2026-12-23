@@ -1,0 +1,40 @@
+# 群里的发布指令：审核群里艾特机器人说「发布 …」「预览 …」。对应业务规则 R-40。
+# 启动：飞书机器人收到消息后调 /api/internal/start，业务编号 = 飞书消息 ID（同一条消息只处理一次）。
+# 输入：{"message_id": "...", "chat_id": "...", "sender": "...", "text": "...", "images": [...], "dry_run": false}
+
+id: publish_command
+title: 群里的发布指令
+description: 听懂要发哪些 →（有疑点时等「确认」）→ 通知各条成片开始发布 → 在群里回复清单
+owner: 内容工厂（周明涛）
+enabled: false
+start: parse
+
+steps:
+  parse:
+    title: 听懂要发哪些
+    agent: command_parser
+    input_from: $input
+    next:
+      ok: dispatch
+      needs_confirm: await_confirm
+      nothing: reply
+
+  await_confirm:
+    type: wait
+    title: 等群里回「确认」
+    timeout_minutes: 120
+    next:
+      confirm: dispatch
+      stop: reply
+      timeout: reply
+
+  dispatch:
+    title: 通知各条成片开始发布
+    agent: publish_dispatcher
+    input_from: parse
+    next: reply
+
+  reply:
+    title: 在群里回复清单
+    agent: group_notifier
+    next: end

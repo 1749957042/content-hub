@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>QIMA 内容工厂 · 架构图</title>
+<style>
+  body { margin: 0; font-family: "Microsoft YaHei", "PingFang SC", sans-serif; color: #1f2329; background: #f5f6f7; }
+  header { position: sticky; top: 0; z-index: 1; background: #fff; border-bottom: 1px solid #e5e6eb; padding: 14px 28px; }
+  h1 { margin: 0 0 8px; font-size: 20px; }
+  nav a { display: inline-block; margin: 2px 16px 2px 0; color: #3370ff; text-decoration: none; font-size: 14px; }
+  main { max-width: 1280px; margin: 0 auto; padding: 8px 28px 48px; }
+  section { scroll-margin-top: 120px; background: #fff; border: 1px solid #e5e6eb; border-radius: 10px; margin: 20px 0; padding: 18px 22px; }
+  h2 { margin: 0 0 6px; font-size: 17px; }
+  p { margin: 0 0 14px; color: #646a73; font-size: 14px; }
+  img { display: block; max-width: 100%; margin: 0 auto; }
+</style>
+</head>
+<body>
+<header>
+  <h1>QIMA 内容工厂 · 架构图</h1>
+  <nav>
+    <a href="#01-system">系统架构图</a>
+    <a href="#02-layers">代码分层和三个区</a>
+    <a href="#03-flows">业务流程全景</a>
+    <a href="#04-run-states">状态流转：流程实例</a>
+    <a href="#05-job-states">状态流转：任务</a>
+    <a href="#06-flow-video-pipeline">成片发布流程 video_pipeline</a>
+    <a href="#07-flow-daily-data">每日数据流程 daily_data</a>
+    <a href="#08-video-status">成片状态（飞书成片发布表）</a>
+    <a href="#09-publish-sequence">发布时序图</a>
+    <a href="#10-er-business">数据库 ER 图：业务表</a>
+    <a href="#11-er-core">数据库 ER 图：主 Agent 的表</a>
+  </nav>
+</header>
+<main>
+  <p>文字说明见 docs/architecture/diagrams.md。本页由 docs/architecture/tools/render_diagrams.py 生成，不要手改。</p>
+  <section id="01-system">
+    <h2>系统架构图</h2>
+    <p>部署视角：服务器、办公室 Windows、飞书、平台之间怎么连。 <a href="01-system.svg" target="_blank">放大看（SVG）</a></p>
+    <img src="01-system.png" alt="系统架构图">
+  </section>
+  <section id="02-layers">
+    <h2>代码分层和三个区</h2>
+    <p>代码视角：主 Agent、子 Agent、业务代码各在哪，谁能改、谁依赖谁。 <a href="02-layers.svg" target="_blank">放大看（SVG）</a></p>
+    <img src="02-layers.png" alt="代码分层和三个区">
+  </section>
+  <section id="03-flows">
+    <h2>业务流程全景</h2>
+    <p>10 个流程怎么从热点一路串到数据和复盘。 <a href="03-flows.svg" target="_blank">放大看（SVG）</a></p>
+    <img src="03-flows.png" alt="业务流程全景">
+  </section>
+  <section id="04-run-states">
+    <h2>状态流转：流程实例</h2>
+    <p>一条业务走一遍流程，会经历哪些状态。 <a href="04-run-states.svg" target="_blank">放大看（SVG）</a></p>
+    <img src="04-run-states.png" alt="状态流转：流程实例">
+  </section>
+  <section id="05-job-states">
+    <h2>状态流转：任务</h2>
+    <p>每一次子 Agent 调用的状态，以及出错时主 Agent 怎么处理。 <a href="05-job-states.svg" target="_blank">放大看（SVG）</a></p>
+    <img src="05-job-states.png" alt="状态流转：任务">
+  </section>
+  <section id="06-flow-video-pipeline">
+    <h2>成片发布流程 video_pipeline</h2>
+    <p>从流程 YAML 自动生成。 <a href="06-flow-video-pipeline.svg" target="_blank">放大看（SVG）</a></p>
+    <img src="06-flow-video-pipeline.png" alt="成片发布流程 video_pipeline">
+  </section>
+  <section id="07-flow-daily-data">
+    <h2>每日数据流程 daily_data</h2>
+    <p>从流程 YAML 自动生成。 <a href="07-flow-daily-data.svg" target="_blank">放大看（SVG）</a></p>
+    <img src="07-flow-daily-data.png" alt="每日数据流程 daily_data">
+  </section>
+  <section id="08-video-status">
+    <h2>成片状态（飞书成片发布表）</h2>
+    <p>运营同学在飞书里看到的成片状态怎么变。 <a href="08-video-status.svg" target="_blank">放大看（SVG）</a></p>
+    <img src="08-video-status.png" alt="成片状态（飞书成片发布表）">
+  </section>
+  <section id="09-publish-sequence">
+    <h2>发布时序图</h2>
+    <p>一条成片从脚本入库到发出去，各方怎么配合。 <a href="09-publish-sequence.svg" target="_blank">放大看（SVG）</a></p>
+    <img src="09-publish-sequence.png" alt="发布时序图">
+  </section>
+  <section id="10-er-business">
+    <h2>数据库 ER 图：业务表</h2>
+    <p>从 domain/models.py 自动生成。虚线是按编号关联，数据库里没有外键约束。 <a href="10-er-business.svg" target="_blank">放大看（SVG）</a></p>
+    <img src="10-er-business.png" alt="数据库 ER 图：业务表">
+  </section>
+  <section id="11-er-core">
+    <h2>数据库 ER 图：主 Agent 的表</h2>
+    <p>从 core/models.py 自动生成。实线是外键，虚线是按 ID 关联。主 Agent 的表在冻结区，没有字段说明。 <a href="11-er-core.svg" target="_blank">放大看（SVG）</a></p>
+    <img src="11-er-core.png" alt="数据库 ER 图：主 Agent 的表">
+  </section>
+</main>
+</body>
+</html>

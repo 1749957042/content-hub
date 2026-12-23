@@ -1,0 +1,25 @@
+"""__AGENT_TITLE__ 的测试。不连真实的飞书、平台、大模型：用 FakeContext、FakeLLM 和假数据。"""
+
+from __future__ import annotations
+
+import pytest
+
+from qima_hub.agents.__AGENT_NAME__.agent import __AGENT_CLASS__
+from qima_hub.sdk import Fatal
+from qima_hub.sdk.testing import FakeContext, run_agent
+
+
+def test_正常处理() -> None:
+    result = run_agent(__AGENT_CLASS__, {"video_code": "AB-1210-01-TK26"})
+    assert result.outcome == "ok"
+
+
+def test_预览模式不产生外部动作() -> None:
+    result = run_agent(__AGENT_CLASS__, {"video_code": "AB-1210-01-TK26"}, FakeContext(dry_run=True))
+    assert result.outcome == "ok"
+    assert "预览" in result.data.message  # type: ignore[union-attr]
+
+
+def test_缺编号直接报错() -> None:
+    with pytest.raises(Fatal):
+        run_agent(__AGENT_CLASS__, {"video_code": ""})

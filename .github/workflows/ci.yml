@@ -1,0 +1,120 @@
+# 每个 PR 和 main 分支的提交都会跑。没通过的 PR 不能合并（在 GitHub 分支保护里把这几项设为必须通过）。
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  guard:
+    name: 冻结区和改动分区
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: astral-sh/setup-uv@v6
+      - name: 主 Agent（冻结区）没被改动
+        run: uv run --no-project python scripts/guard.py check
+      - name: 本次 PR 改了哪些区
+        if: github.event_name == 'pull_request'
+        run: uv run --no-project python scripts/guard.py diff "origin/${{ github.base_ref }}"
+
+  backend:
+    name: 后端
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    env:
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - run: uv sync --locked
+      - name: 代码格式
+        run: uv run ruff format --check src tests
+      - name: 代码规则
+        run: uv run ruff check src tests
+      - name: 类型检查
+        run: uv run mypy
+      - name: 子 Agent 能正常加载
+        run: uv run qima-hub agent check
+      - name: 流程和定时任务写法
+        run: uv run qima-hub flow check
+      - name: 数据库迁移和模型一致
+        run: |
+          uv run qima-hub db upgrade
+          uv run alembic -c alembic.ini check
+        env:
+          QIMA_DATABASE_URL: sqlite:///./var/ci.db
+      - name: 自动测试
+        run: uv run pytest -q -p no:warnings
+
+  backend-postgres:
+    name: 后端（PostgreSQL）
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: qima
+          POSTGRES_PASSWORD: qima
+          POSTGRES_DB: qima_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U qima"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    defaults:
+      run:
+        working-directory: backend
+    env:
+      PYTHONUTF8: "1"
+      QIMA_TEST_DATABASE_URL: postgresql+psycopg://qima:qima@127.0.0.1:5432/qima_test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - run: uv sync --locked
+      - name: 数据库迁移能在 PostgreSQL 上执行
+        run: uv run qima-hub db upgrade && uv run alembic -c alembic.ini check
+        env:
+          QIMA_DATABASE_URL: postgresql+psycopg://qima:qima@127.0.0.1:5432/qima_test
+      - name: 主 Agent 和接口测试
+        run: uv run pytest -q -p no:warnings tests/core tests/api
+
+  frontend:
+    name: 前端
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - name: 代码规则
+        run: npm run lint
+      - name: 类型检查
+        run: npm run type-check
+      - name: 自动测试
+        run: npm run test
+      - name: 构建
+        run: npm run build

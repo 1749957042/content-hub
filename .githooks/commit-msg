@@ -1,0 +1,8 @@
+#!/bin/sh
+# 检查提交说明的格式：类型(范围): 说明
+#   feat(tiktok_publisher): 上传前核对封面
+#   fix(daily_data): 云手机账号采集失败当天补采
+# 类型：feat 新功能 / fix 修问题 / docs 文档 / test 测试 / refactor 重构 / chore 杂项 / flow 流程配置
+# 详见 docs/standards/git-workflow.md
+
+uv run --no-project python scripts/commit_msg.py "$1"

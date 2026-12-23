@@ -1,0 +1,17 @@
+# 发布后复盘（后期）：流程图「0 脚本生产工作流」的 4、5 步。
+# 发布满 72 小时，对比账号内倍数和同题对标视频，写一条复盘；每周汇总哪种来源、结构、开头表现好，供改写稿规则。
+# 启动：每日数据（daily_data）发现有帖子满 72 小时时 Spawn，业务编号 = 成片编号。
+
+id: post_review
+title: 发布后复盘
+description: 发布满 72 小时 → 和账号平时水平、同题对标比较 → 写复盘
+owner: 脚本工作流（徐兴新）
+enabled: false
+start: review
+
+steps:
+  review:
+    title: 写复盘
+    agent: post_reviewer
+    input_from: $input
+    next: end

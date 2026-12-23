@@ -1,0 +1,7 @@
+[Unit]
+Description=QIMA 内容工厂 - 服务 %i 异常退出时发飞书告警
+
+[Service]
+Type=oneshot
+User=qima
+ExecStart=/opt/qima-hub/app/deploy/server/notify-failure.sh %i

@@ -1,0 +1,11 @@
+// 冻结区。业务页面（src/features/）能用的公共能力都从这里导出：
+//   import { api, unwrap, PageHeader, StatusTag, TimeText, usePolling } from '@/platform'
+export { api, ApiError, unwrap, type Schemas } from '@/platform/api'
+export { formatRiyadh, fromNow } from '@/platform/format'
+export type { Feature } from '@/platform/menu'
+export { usePolling } from '@/platform/polling'
+export { useSessionStore } from '@/platform/stores/session'
+export { default as JsonBlock } from '@/platform/components/JsonBlock.vue'
+export { default as PageHeader } from '@/platform/components/PageHeader.vue'
+export { default as StatusTag } from '@/platform/components/StatusTag.vue'
+export { default as TimeText } from '@/platform/components/TimeText.vue'

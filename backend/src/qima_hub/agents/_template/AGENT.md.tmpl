@@ -1,0 +1,42 @@
+# __AGENT_TITLE__（`__AGENT_NAME__`）
+
+- **负责人**：__AGENT_OWNER__
+- **在哪跑**：__RUNS_ON__
+- **外部动作**：__SIDE_EFFECTS__
+- **用在哪些流程**：TODO（如 `workflows/flows/video_pipeline.yaml` 的 `upload` 步骤）
+
+## 职责
+
+TODO：一两句话说清楚它做什么、不做什么。
+
+## 输入
+
+| 字段 | 类型 | 说明 |
+| --- | --- | --- |
+| `video_code` | 文本 | 成片编号 |
+
+## 输出和结果分支
+
+| 结果（outcome） | 什么时候 | 输出 |
+| --- | --- | --- |
+| `ok` | 正常完成 | `message` |
+
+## 出错怎么办
+
+| 情况 | 抛什么 | 主 Agent 会怎么处理 |
+| --- | --- | --- |
+| 网络、下载失败，确定没产生外部动作 | `Retryable` | 自动重试 |
+| 没登录、要验证码 | `NeedsHuman` | 告警，等人处理 |
+| 配置缺失 | `Fatal` | 告警，不重试 |
+
+## 必须遵守的业务规则
+
+TODO：从 `docs/business/rules.md` 里摘出和这个子 Agent 有关的条目，写上编号。
+
+## 可以复用的旧代码
+
+TODO：如 `base/QIMA移交-内容工厂-1210/代码/qimaflow/data/xxx.py` 的 `函数名`。
+
+## 配置项
+
+TODO：这个子 Agent 自己的配置（`QIMA___AGENT_NAME_UPPER___xxx`），同时写进 `backend/.env.example`。

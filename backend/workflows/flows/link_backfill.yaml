@@ -1,0 +1,34 @@
+# 链接回填：每天 09:00、15:00。对应需求 A4「定时时间过了 24 小时的成片，98% 有链接」。
+# 定时发布的帖子（尤其 Instagram）上传时拿不到链接，到点发出后再按账号批量补上。
+
+id: link_backfill
+title: 链接回填
+description: 找出到点了还没链接的成片（按账号分组）→ 逐个账号到后台找链接 → 写回
+owner: 内容工厂（周明涛）
+enabled: false
+start: plan
+
+steps:
+  plan:
+    title: 找出缺链接的成片，按账号分组
+    agent: backfill_planner
+    input_from: $input
+    next: fetch
+
+  fetch:
+    type: map
+    title: 逐个账号到后台列表找链接
+    agent: link_fetcher
+    map_over: accounts
+    item_key: account_code
+    exclusive: ["window:{browser_window}"]
+    timeout_seconds: 300
+    next:
+      ok: save
+      partial: save
+      failed: save
+
+  save:
+    title: 写回成片的帖子链接
+    agent: link_saver
+    next: end

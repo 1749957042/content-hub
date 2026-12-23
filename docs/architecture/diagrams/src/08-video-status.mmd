@@ -1,0 +1,25 @@
+stateDiagram-v2
+  direction LR
+  state "等待成片" as waiting
+  state "已排期" as scheduled
+  state "发布中" as publishing
+  state "已定时" as timed
+  state "已发布" as published
+  state "发布失败" as failed
+  state "作废" as voided
+  state "历史待匹配" as history
+
+  [*] --> waiting : 脚本入库，每个发布账号一条
+  waiting --> scheduled : 成片到了、群里放行、排好时间
+  scheduled --> publishing : 开始上传
+  publishing --> timed : 核实找到，定时还没到
+  publishing --> published : 核实找到，已经发出
+  timed --> published : 定时时间过了
+  publishing --> failed : 流程失败
+  failed --> publishing : 人处理后重试
+  waiting --> voided : 脚本作废或流程取消
+  scheduled --> voided : 流程取消
+  [*] --> history : 系统上线前的旧成片
+  history --> published : 对上了帖子
+  published --> [*]
+  voided --> [*]

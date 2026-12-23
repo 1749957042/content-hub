@@ -1,0 +1,29 @@
+# 换行符统一：仓库里一律 LF，Windows 和 Mac 一起开发不会因为换行符产生无意义的改动。
+* text=auto eol=lf
+
+# Windows 脚本必须是 CRLF，否则双击运行会出错
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.ps1 text eol=crlf
+
+# 二进制文件
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.mp4 binary
+*.mov binary
+*.zip binary
+*.xlsx binary
+*.db binary
+*.woff2 binary
+
+# 自动生成的文件：PR 里默认折叠
+backend/uv.lock linguist-generated=true
+frontend/package-lock.json linguist-generated=true
+frontend/src/api/schema.d.ts linguist-generated=true
+frontend/src/api/openapi.json linguist-generated=true
+guard/frozen.lock linguist-generated=true
+docs/architecture/diagrams/*.svg linguist-generated=true
+docs/architecture/diagrams/index.html linguist-generated=true

@@ -1,0 +1,48 @@
+# 演示流程：熟悉主 Agent 用。只在开发、测试环境运行。
+# 本机启动后（uv run qima-hub dev），在页面「流程」里启动它，输入：
+#   {"name": "小王", "fail_times": 1, "items": [{"id": "a", "value": 1}, {"id": "b", "value": -1}]}
+# 然后在「流程运行」里看每一步怎么走：自动重试 → 等人确认（点「通过」）→ 逐项处理（b 会失败，结果 partial）
+
+id: demo
+title: 演示流程
+description: 打招呼 → 模拟失败自动重试 → 等人确认 → 逐项处理
+owner: 架构组
+enabled: true
+environments: [dev, test]
+start: greet
+
+steps:
+  greet:
+    title: 打招呼
+    agent: demo_greeter
+    input_from: $input
+    next: unstable
+
+  unstable:
+    title: 不稳定的步骤（失败会自动重试）
+    agent: demo_unstable
+    input_from: $input
+    retry:
+      backoff_seconds: [2, 5]
+    next: approve
+
+  approve:
+    type: wait
+    title: 等人确认
+    timeout_minutes: 1440
+    next:
+      approved: fan_out
+      rejected: end
+      timeout: fail
+
+  fan_out:
+    type: map
+    title: 逐项处理
+    agent: demo_item
+    input_from: $input
+    map_over: items
+    item_key: id
+    next:
+      ok: end
+      partial: end
+      failed: fail

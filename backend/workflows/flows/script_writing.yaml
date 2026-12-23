@@ -1,0 +1,34 @@
+# 写稿到定稿（脚本工作流，徐兴新负责）：流程图「0 脚本生产工作流」的第 3 步。
+# 启动：运营在选题池页面点「选这个题」，业务编号 = 稿件编号（如 G261208-0137）。
+# 定稿后给正式脚本编号（如 AB-1210-01），写进飞书脚本表，再由脚本入库接上发布。
+
+id: script_writing
+title: 写稿到定稿
+description: 按选题类型写稿（选开头和风格）→ 编导审稿（可以打回修改）→ 定稿编号、写进飞书
+owner: 脚本工作流（徐兴新）
+enabled: false
+start: draft
+
+steps:
+  draft:
+    title: 按选题类型写稿
+    agent: script_writer
+    input_from: $input
+    max_visits: 5
+    timeout_seconds: 900
+    next: review
+
+  review:
+    type: wait
+    title: 编导审稿
+    timeout_minutes: 4320
+    next:
+      approved: register
+      revise: draft
+      rejected: end
+      timeout: end
+
+  register:
+    title: 定稿编号、写进飞书脚本表
+    agent: script_register
+    next: end

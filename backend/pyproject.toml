@@ -1,0 +1,113 @@
+[project]
+name = "qima-hub"
+version = "0.1.0"
+description = "QIMA 内容工厂：主 Agent（流程编排）+ 子 Agent（各环节执行）"
+readme = "README.md"
+requires-python = ">=3.12,<3.14"
+dependencies = [
+    "fastapi>=0.115",
+    "uvicorn[standard]>=0.32",
+    "pydantic>=2.9",
+    "pydantic-settings>=2.6",
+    "sqlalchemy>=2.0.36",
+    "alembic>=1.14",
+    "psycopg[binary]>=3.2",
+    "httpx>=0.28",
+    "structlog>=24.4",
+    "typer>=0.15",
+    "pyyaml>=6.0",
+    "tzdata>=2024.2",
+]
+
+[project.optional-dependencies]
+# 只有 Windows 发布电脑需要：浏览器自动化、采集、截图识别。服务器不装。
+# 这些库只能在子 Agent 的 run() 里面 import，不能写在文件顶部（见 docs/standards/backend.md）。
+windows = [
+    "playwright>=1.49",
+    "yt-dlp>=2024.12.0",
+    "rapidocr-onnxruntime>=1.4",
+    "opencv-python>=4.10",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3",
+    "pytest-cov>=6.0",
+    "ruff>=0.8",
+    "mypy>=1.13",
+    "types-PyYAML>=6.0",
+]
+
+[project.scripts]
+qima-hub = "qima_hub.cli:app"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/qima_hub"]
+
+# ---------------------------------------------------------------- 代码规范
+[tool.ruff]
+line-length = 110
+target-version = "py312"
+src = ["src", "tests"]
+extend-exclude = ["migrations/versions"]
+
+[tool.ruff.lint]
+select = [
+    "E", "W", "F",  # 基础错误
+    "I",            # import 排序
+    "B",            # 常见 bug
+    "UP",           # 新语法
+    "N",            # 命名
+    "DTZ",          # 禁止不带时区的时间
+    "T20",          # 禁止 print，用日志
+    "BLE",          # 禁止 except Exception 吞掉错误不处理
+    "S",            # 安全：硬编码密码、SQL 拼接等
+    "SIM",          # 可以写得更简单的地方
+    "PT",           # pytest 写法
+    "RUF",
+]
+ignore = [
+    "RUF001", "RUF002", "RUF003",  # 中文全角标点不算问题
+    "E501",                        # 行宽交给 ruff format；中文长句不强行折行
+    "N818",                        # SDK 的错误名（Retryable、NeedsHuman）故意不带 Error 后缀，读起来更直白
+    "S311",                        # 排期随机浮动用 random，不涉及安全
+    "S603", "S607",                # 调用外部程序（yt-dlp、ffprobe）是正常需求
+]
+
+[tool.ruff.lint.per-file-ignores]
+# 测试函数名用中文（test_缺编号直接报错），读测试列表就像读验收标准
+"tests/**" = ["S101", "S105", "S106", "S108", "PT011", "N802"]
+"src/qima_hub/agents/*/tests/**" = ["S101", "S105", "S106", "S108", "PT011", "N802"]
+"src/qima_hub/cli.py" = ["T20", "B008"]
+"src/qima_hub/api/**" = ["B008"]
+
+# ---------------------------------------------------------------- 类型检查
+[tool.mypy]
+python_version = "3.12"
+plugins = ["pydantic.mypy"]
+files = ["src"]
+exclude = ["/tests/"]
+check_untyped_defs = true
+no_implicit_optional = true
+warn_unused_ignores = true
+warn_redundant_casts = true
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+module = ["qima_hub.core.*", "qima_hub.sdk.*", "qima_hub.api.platform.*", "qima_hub.settings"]
+disallow_untyped_defs = true
+
+# ---------------------------------------------------------------- 测试
+[tool.pytest.ini_options]
+testpaths = ["tests", "src/qima_hub/agents"]
+pythonpath = ["tests"]
+addopts = "-q --strict-markers --import-mode=importlib -p no:cacheprovider"
+markers = [
+    "postgres: 需要真实 PostgreSQL（设置 QIMA_TEST_DATABASE_URL）才跑",
+    "slow: 比较慢的测试（会启动子进程）",
+]
+filterwarnings = ["error::DeprecationWarning:qima_hub.*"]
