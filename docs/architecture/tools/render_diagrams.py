@@ -90,7 +90,8 @@ MERMAID_CONFIG: dict[str, Any] = {
         "fontFamily": '"Microsoft YaHei", "PingFang SC", "Noto Sans SC", sans-serif',
         "fontSize": "15px",
     },
-    "flowchart": {"curve": "basis", "nodeSpacing": 40, "rankSpacing": 55},
+    # wrappingWidth 调大：默认 200 像素，中文节点会在词语中间折行（如「巡/检」）。换行一律在源文件里用 <br/> 控制。
+    "flowchart": {"curve": "basis", "nodeSpacing": 40, "rankSpacing": 55, "wrappingWidth": 400},
     # wrap 关掉：mermaid 的自动换行按字符数估算宽度，中文经常在词语中间断开（如「流-程」）。
     # 时序图的长文字改成手动加 <br/>，断点由我们自己控制。
     "sequence": {"mirrorActors": False, "wrap": False},
